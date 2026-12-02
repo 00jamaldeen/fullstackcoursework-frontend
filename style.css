@@ -124,6 +124,117 @@ button:disabled {
     border-radius: 10px;
 }
 
+.cart-items {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    margin: 20px 0;
+}
+
+.cart-item {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 15px;
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    min-width: 0;
+}
+
+.cart-item img {
+    width: 100px;
+    height: 85px;
+    max-width: 100%;
+    flex: 0 0 100px;
+    display: block;
+    object-fit: cover;
+    border-radius: 7px;
+}
+
+.cart-item-details {
+    flex: 1;
+    min-width: 0;
+}
+
+.cart-item-details h3 {
+    margin: 0 0 8px;
+}
+
+.cart-item-details p {
+    margin: 5px 0;
+    color: #666;
+}
+
+.cart-item-actions {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.cart-item-actions p {
+    margin: 0;
+}
+
+.cart-item-actions button {
+    background: #dc3545;
+}
+
+.cart-item-actions button:hover {
+    background: #b02a37;
+}
+
+.checkout-heading {
+    margin: 24px 0 0;
+    padding-top: 20px;
+    border-top: 1px solid #ddd;
+    font-size: 20px;
+}
+
+.checkout-form {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px 15px;
+    align-items: start;
+    margin-top: 15px;
+}
+
+.form-field {
+    min-width: 0;
+}
+
+.checkout-form input {
+    width: 100%;
+    margin: 0;
+}
+
+.checkout-form input.invalid {
+    border-color: red;
+}
+
+.checkout-form .error {
+    margin: 5px 0 0;
+}
+
+.checkout-actions {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    padding: 14px;
+    background: #f4f6f9;
+    border-radius: 8px;
+}
+
+.cart-total {
+    margin: 0;
+    font-weight: bold;
+}
+
+.submit-order {
+    width: 100%;
+}
+
 .error {
     color: red;
     font-size: 13px;
@@ -156,5 +267,33 @@ button:disabled {
     input, select {
         width: 100%;
         margin: 5px 0;
+    }
+
+    .cart-item {
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .cart-item img {
+        width: 80px;
+        height: 68px;
+        flex-basis: 80px;
+    }
+
+    .cart-item-details {
+        flex: 1 1 calc(100% - 92px);
+    }
+
+    .cart-item-actions {
+        flex: 1 1 100%;
+        justify-content: flex-end;
+    }
+
+    .checkout-form {
+        grid-template-columns: 1fr;
+    }
+
+    .submit-order {
+        width: 100%;
     }
 }

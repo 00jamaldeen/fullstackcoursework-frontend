@@ -88,35 +88,63 @@
 
                 <h2>Shopping Cart</h2>
 
-                <div v-for="lesson in cartItems" :key="lesson._id">
-                    <p>{{ lesson.topic }} - £{{ lesson.price }}</p>
-                    <p>Quantity: {{ lesson.quantity }}</p>
+                <div class="cart-items">
 
-                    <button @click="removeFromCart(lesson._id)">
-                        Remove
-                    </button>
+                    <div v-for="lesson in cartItems"
+                         :key="lesson._id"
+                         class="cart-item">
+
+                        <img :src="'http://localhost:3000/images/' + lesson.image"
+                             :alt="lesson.topic">
+
+                        <div class="cart-item-details">
+                            <h3>{{ lesson.topic }}</h3>
+                            <p>{{ lesson.location }}</p>
+                            <p>£{{ lesson.price }} each</p>
+                        </div>
+
+                        <div class="cart-item-actions">
+                            <p>Qty: {{ lesson.quantity }}</p>
+                            <strong>£{{ lesson.price * lesson.quantity }}</strong>
+
+                            <button @click="removeFromCart(lesson._id)">
+                                Remove
+                            </button>
+                        </div>
+
+                    </div>
+
                 </div>
 
-                <form @submit.prevent="submitOrder">
+                <h3 class="checkout-heading">Checkout Details</h3>
 
-                    <input v-model="order.name" type="text" placeholder="Your name" @blur="nameTouched = true"
-                        :class="{ invalid: nameTouched && !isNameValid }">
+                <form class="checkout-form" @submit.prevent="submitOrder">
 
-                    <p v-if="nameTouched && !isNameValid" class="error">
-                        Please enter a valid name using letters only.
-                    </p>
+                    <div class="form-field">
+                        <input v-model="order.name" type="text" placeholder="Your name" @blur="nameTouched = true"
+                            :class="{ invalid: nameTouched && !isNameValid }">
 
-                    <input v-model="order.phone" type="tel" placeholder="Phone number" @blur="phoneTouched = true"
-                        :class="{ invalid: phoneTouched && !isPhoneValid }">
+                        <p v-if="nameTouched && !isNameValid" class="error">
+                            Please enter a valid name using letters only.
+                        </p>
+                    </div>
 
-                    <p v-if="phoneTouched && !isPhoneValid" class="error">
-                        Please enter a valid phone number using numbers only.
-                    </p>
-                    <p>Total: £{{ total }}</p>
+                    <div class="form-field">
+                        <input v-model="order.phone" type="tel" placeholder="Phone number" @blur="phoneTouched = true"
+                            :class="{ invalid: phoneTouched && !isPhoneValid }">
 
-                    <button type="submit" :disabled="!isFormValid || cart.length === 0">
-                        Submit Order
-                    </button>
+                        <p v-if="phoneTouched && !isPhoneValid" class="error">
+                            Please enter a valid phone number using numbers only.
+                        </p>
+                    </div>
+
+                    <div class="checkout-actions">
+                        <p class="cart-total">Total: £{{ total }}</p>
+
+                        <button class="submit-order" type="submit" :disabled="!isFormValid || cart.length === 0">
+                            Submit Order
+                        </button>
+                    </div>
 
                 </form>
 
