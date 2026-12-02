@@ -23,6 +23,16 @@
                 placeholder="Search activities..."
             >
 
+            <select v-model="selectedTeacher" @change="getTeacherLessons">
+                <option value="">All Teachers</option>
+
+                <option v-for="teacher in teachers"
+                        :key="teacher._id"
+                        :value="teacher._id">
+                    {{ teacher.firstName }} {{ teacher.lastName }}
+                </option>
+            </select>
+
             <select v-model="sortBy">
                 <option value="topic">Subject</option>
                 <option value="location">Location</option>
@@ -50,6 +60,7 @@
 
                 <h3>{{ lesson.topic }}</h3>
                 <p>Location: {{ lesson.location }}</p>
+                <p>Teacher: {{ getTeacherName(lesson.teacherId) }}</p>
                 <p>Price: £{{ lesson.price }}</p>
                 <p :class="lesson.space === 0 ? 'full' : lesson.space <= 2 ? 'low-spaces' : 'available'">
                     Spaces: {{ lesson.space }}
@@ -124,6 +135,9 @@
                     orderSubmitted: false,
                     searchQuery: '',
                     searchResults: [],
+                    teachers: [],
+                    selectedTeacher: '',
+                    teacherLessonIds: [],
                     sortBy: 'topic',
                     sortOrder: 'asc',
                     cart: [],
@@ -149,12 +163,23 @@
                         this.searchResults = data.map(lesson => lesson._id);
                     })
                     .catch(error => console.error('Error loading lessons:', error));
+
+                fetch('http://localhost:3000/teachers')
+                    .then(response => response.json())
+                    .then(data => {
+                        this.teachers = data;
+                    })
+                    .catch(error => console.error('Error loading teachers:', error));
             },
 
             computed: {
                 filteredLessons() {
                     return this.lessons
                         .filter(lesson => this.searchResults.includes(lesson._id))
+                        .filter(lesson =>
+                            !this.selectedTeacher ||
+                            this.teacherLessonIds.includes(lesson._id)
+                        )
                         .sort((a, b) => {
                             const first = a[this.sortBy];
                             const second = b[this.sortBy];
@@ -197,6 +222,30 @@
             },
 
             methods: {
+                getTeacherName(id) {
+                    const teacher = this.teachers.find(
+                        teacher => String(teacher._id) === String(id)
+                    );
+
+                    return teacher
+                        ? `${teacher.firstName} ${teacher.lastName}`
+                        : 'Not assigned';
+                },
+
+                getTeacherLessons() {
+                    if (!this.selectedTeacher) {
+                        this.teacherLessonIds = [];
+                        return;
+                    }
+
+                    fetch(`http://localhost:3000/teachers/${this.selectedTeacher}/lessons`)
+                        .then(response => response.json())
+                        .then(data => {
+                            this.teacherLessonIds = data.map(lesson => lesson._id);
+                        })
+                        .catch(error => console.error('Error loading teacher lessons:', error));
+                },
+
                 searchLessons() {
                     const query = this.searchQuery.trim();
 
