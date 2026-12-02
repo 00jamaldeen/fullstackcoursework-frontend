@@ -124,6 +124,16 @@ button:disabled {
     border-radius: 10px;
 }
 
+.error {
+    color: red;
+    font-size: 13px;
+    margin: 4px 0 10px;
+}
+
+.invalid {
+    border: 1px solid red;
+}
+
 @media (max-width: 900px) {
     .lesson-grid {
         grid-template-columns: repeat(2, 1fr);

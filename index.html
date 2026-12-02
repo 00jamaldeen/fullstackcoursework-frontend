@@ -31,8 +31,9 @@
                 <option value="desc">Descending</option>
             </select>
 
-            <button @click="showCheckout = true" :disabled="cart.length === 0">
-                CART ({{ cart.length }})
+            <button @click="showCheckout = !showCheckout" :disabled="cart.length === 0 && !showCheckout">
+
+                {{ showCheckout ? 'BACK TO LESSONS' : 'CART (' + cart.length + ')' }}
             </button>
         </div>
 
@@ -63,10 +64,6 @@
 
         <div v-else class="checkout-section">
 
-            <button @click="showCheckout = false">
-                Back to Lessons
-            </button>
-
             <div v-if="orderSubmitted">
                 <p>Order submitted!</p>
                 <button @click="continueBrowsing">Continue Browsing</button>
@@ -87,10 +84,19 @@
 
                 <form @submit.prevent="submitOrder">
 
-                    <input v-model="order.name" type="text" placeholder="Your name">
+                    <input v-model="order.name" type="text" placeholder="Your name" @blur="nameTouched = true"
+                        :class="{ invalid: nameTouched && !isNameValid }">
 
-                    <input v-model="order.phone" type="tel" placeholder="Phone number">
+                    <p v-if="nameTouched && !isNameValid" class="error">
+                        Please enter a valid name using letters only.
+                    </p>
 
+                    <input v-model="order.phone" type="tel" placeholder="Phone number" @blur="phoneTouched = true"
+                        :class="{ invalid: phoneTouched && !isPhoneValid }">
+
+                    <p v-if="phoneTouched && !isPhoneValid" class="error">
+                        Please enter a valid phone number using numbers only.
+                    </p>
                     <p>Total: £{{ total }}</p>
 
                     <button type="submit" :disabled="!isFormValid || cart.length === 0">
@@ -116,6 +122,8 @@
                     sortBy: 'topic',
                     sortOrder: 'asc',
                     cart: [],
+                    nameTouched: false,
+                    phoneTouched: false,
 
                     lessons: [
 
@@ -176,9 +184,16 @@
                     }, 0);
                 },
 
+                isNameValid() {
+                    return /^[A-Za-z ]+$/.test(this.order.name.trim());
+                },
+
+                isPhoneValid() {
+                    return /^\d+$/.test(this.order.phone.trim());
+                },
+
                 isFormValid() {
-                    return /^[A-Za-z ]+$/.test(this.order.name.trim()) &&
-                        /^\d+$/.test(this.order.phone.trim());
+                    return this.isNameValid && this.isPhoneValid;
                 }
             },
 
@@ -206,9 +221,36 @@
                 submitOrder() {
                     if (!this.isFormValid || this.cart.length === 0) return;
 
-                    this.orderSubmitted = true;
-                    this.cart = [];
-                    this.order = { name: '', phone: '' };
+                    const orderData = {
+                        name: this.order.name,
+                        phone: this.order.phone,
+                        items: this.cartItems.map(lesson => ({
+                            lessonId: lesson._id,
+                            quantity: lesson.quantity,
+                            priceAtPurchase: lesson.price
+                        })),
+                        totalPrice: this.total
+                    };
+
+                    fetch('http://localhost:3000/orders', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(orderData)
+                    })
+                        .then(response => {
+                            if (!response.ok) throw new Error('Order failed');
+                            return response.json();
+                        })
+                        .then(() => {
+                            this.orderSubmitted = true;
+                            this.cart = [];
+                            this.order = { name: '', phone: '' };
+                            this.nameTouched = false;
+                            this.phoneTouched = false;
+                        })
+                        .catch(error => console.error('Error submitting order:', error));
                 },
 
                 continueBrowsing() {
