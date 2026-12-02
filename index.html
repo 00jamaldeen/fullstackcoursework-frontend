@@ -221,10 +221,12 @@
                 submitOrder() {
                     if (!this.isFormValid || this.cart.length === 0) return;
 
+                    const cartItems = this.cartItems;
+
                     const orderData = {
                         name: this.order.name,
                         phone: this.order.phone,
-                        items: this.cartItems.map(lesson => ({
+                        items: cartItems.map(lesson => ({
                             lessonId: lesson._id,
                             quantity: lesson.quantity,
                             priceAtPurchase: lesson.price
@@ -240,17 +242,33 @@
                         body: JSON.stringify(orderData)
                     })
                         .then(response => {
-                            if (!response.ok) throw new Error('Order failed');
+                            if (!response.ok) throw new Error('Order submission failed');
                             return response.json();
                         })
-                        .then(() => {
+                        .then(() => Promise.all(cartItems.map(lesson =>
+                            fetch(`http://localhost:3000/lessons/${lesson._id}`, {
+                                method: 'PUT',
+                                headers: {
+                                    'Content-Type': 'application/json'
+                                },
+                                body: JSON.stringify({ space: lesson.space })
+                            })
+                        )))
+                        .then(responses => {
+                            if (responses.some(response => !response.ok)) {
+                                throw new Error('Could not update lesson spaces');
+                            }
+
                             this.orderSubmitted = true;
                             this.cart = [];
                             this.order = { name: '', phone: '' };
                             this.nameTouched = false;
                             this.phoneTouched = false;
                         })
-                        .catch(error => console.error('Error submitting order:', error));
+                        .catch(error => {
+                            console.error(error);
+                            alert(error.message);
+                        });
                 },
 
                 continueBrowsing() {
