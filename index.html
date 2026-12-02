@@ -116,35 +116,53 @@
 
                 </div>
 
-                <h3 class="checkout-heading">Checkout Details</h3>
+                <form @submit.prevent="submitOrder" class="checkout-form">
 
-                <form class="checkout-form" @submit.prevent="submitOrder">
+                    <h3>Customer Details</h3>
 
-                    <div class="form-field">
-                        <input v-model="order.name" type="text" placeholder="Your name" @blur="nameTouched = true"
-                            :class="{ invalid: nameTouched && !isNameValid }">
+                    <div class="form-group">
+                        <label for="order-name">Your Name</label>
+                        <input
+                            id="order-name"
+                            v-model="order.name"
+                            type="text"
+                            placeholder="Enter your full name"
+                            @blur="nameTouched = true"
+                            :class="{ invalid: nameTouched && !isNameValid }"
+                        >
 
                         <p v-if="nameTouched && !isNameValid" class="error">
-                            Please enter a valid name using letters only.
+                            Please enter letters only.
                         </p>
                     </div>
 
-                    <div class="form-field">
-                        <input v-model="order.phone" type="tel" placeholder="Phone number" @blur="phoneTouched = true"
-                            :class="{ invalid: phoneTouched && !isPhoneValid }">
+                    <div class="form-group">
+                        <label for="order-phone">Phone Number</label>
+                        <input
+                            id="order-phone"
+                            v-model="order.phone"
+                            type="tel"
+                            placeholder="Enter your phone number"
+                            @blur="phoneTouched = true"
+                            :class="{ invalid: phoneTouched && !isPhoneValid }"
+                        >
 
                         <p v-if="phoneTouched && !isPhoneValid" class="error">
-                            Please enter a valid phone number using numbers only.
+                            Please enter numbers only.
                         </p>
                     </div>
 
-                    <div class="checkout-actions">
-                        <p class="cart-total">Total: £{{ total }}</p>
-
-                        <button class="submit-order" type="submit" :disabled="!isFormValid || cart.length === 0">
-                            Submit Order
-                        </button>
+                    <div class="checkout-total">
+                        <span>Total Amount</span>
+                        <strong>£{{ total }}</strong>
                     </div>
+
+                    <button
+                        type="submit"
+                        class="checkout-submit"
+                        :disabled="!isFormValid || cart.length === 0">
+                        Submit Order
+                    </button>
 
                 </form>
 
