@@ -56,7 +56,7 @@
 
             <div v-for="lesson in filteredLessons" :key="lesson._id" class="lesson-card">
 
-                <img :src="'http://localhost:3000/images/' + lesson.image" :alt="lesson.topic ">
+                <img :src="apiBaseUrl + '/images/' + lesson.image" :alt="lesson.topic ">
 
                 <h3>{{ lesson.topic }}</h3>
                 <p>Location: {{ lesson.location }}</p>
@@ -94,7 +94,7 @@
                          :key="lesson._id"
                          class="cart-item">
 
-                        <img :src="'http://localhost:3000/images/' + lesson.image"
+                        <img :src="apiBaseUrl + '/images/' + lesson.image"
                              :alt="lesson.topic">
 
                         <div class="cart-item-details">
@@ -177,6 +177,7 @@
         createApp({
             data() {
                 return {
+                    apiBaseUrl: 'https://m01138451-after-school.onrender.com',
                     showCheckout: false,
                     orderSubmitted: false,
                     searchQuery: '',
@@ -202,7 +203,7 @@
             },
 
             mounted() {
-                fetch('http://localhost:3000/lessons')
+                fetch(`${this.apiBaseUrl}/lessons`)
                     .then(response => response.json())
                     .then(data => {
                         this.lessons = data;
@@ -210,7 +211,7 @@
                     })
                     .catch(error => console.error('Error loading lessons:', error));
 
-                fetch('http://localhost:3000/teachers')
+                fetch(`${this.apiBaseUrl}/teachers`)
                     .then(response => response.json())
                     .then(data => {
                         this.teachers = data;
@@ -284,7 +285,7 @@
                         return;
                     }
 
-                    fetch(`http://localhost:3000/teachers/${this.selectedTeacher}/lessons`)
+                    fetch(`${this.apiBaseUrl}/teachers/${this.selectedTeacher}/lessons`)
                         .then(response => response.json())
                         .then(data => {
                             this.teacherLessonIds = data.map(lesson => lesson._id);
@@ -300,7 +301,7 @@
                         return;
                     }
 
-                    fetch(`http://localhost:3000/lessons/search?q=${encodeURIComponent(query)}`)
+                    fetch(`${this.apiBaseUrl}/lessons/search?q=${encodeURIComponent(query)}`)
                         .then(response => response.json())
                         .then(data => {
                             this.searchResults = data.map(lesson => lesson._id);
@@ -344,7 +345,7 @@
                         totalPrice: this.total
                     };
 
-                    fetch('http://localhost:3000/orders', {
+                    fetch(`${this.apiBaseUrl}/orders`, {
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json'
@@ -356,7 +357,7 @@
                             return response.json();
                         })
                         .then(() => Promise.all(cartItems.map(lesson =>
-                            fetch(`http://localhost:3000/lessons/${lesson._id}`, {
+                            fetch(`${this.apiBaseUrl}/lessons/${lesson._id}`, {
                                 method: 'PUT',
                                 headers: {
                                     'Content-Type': 'application/json'
