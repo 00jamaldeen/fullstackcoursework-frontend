@@ -17,7 +17,11 @@
         </header>
 
         <div class="toolbar">
-            <input v-model="searchQuery" placeholder="Search activities...">
+            <input
+                v-model="searchQuery"
+                @input="searchLessons"
+                placeholder="Search activities..."
+            >
 
             <select v-model="sortBy">
                 <option value="topic">Subject</option>
@@ -119,6 +123,7 @@
                     showCheckout: false,
                     orderSubmitted: false,
                     searchQuery: '',
+                    searchResults: [],
                     sortBy: 'topic',
                     sortOrder: 'asc',
                     cart: [],
@@ -141,26 +146,20 @@
                     .then(response => response.json())
                     .then(data => {
                         this.lessons = data;
+                        this.searchResults = data.map(lesson => lesson._id);
                     })
                     .catch(error => console.error('Error loading lessons:', error));
             },
 
             computed: {
                 filteredLessons() {
-                    const query = this.searchQuery.toLowerCase();
-
                     return this.lessons
-                        .filter(lesson =>
-                            lesson.topic.toLowerCase().includes(query) ||
-                            lesson.location.toLowerCase().includes(query) ||
-                            String(lesson.price).includes(query) ||
-                            String(lesson.space).includes(query)
-                        )
+                        .filter(lesson => this.searchResults.includes(lesson._id))
                         .sort((a, b) => {
                             const first = a[this.sortBy];
                             const second = b[this.sortBy];
 
-                            let result = typeof first === 'number'
+                            const result = typeof first === 'number'
                                 ? first - second
                                 : String(first).localeCompare(String(second));
 
@@ -198,6 +197,22 @@
             },
 
             methods: {
+                searchLessons() {
+                    const query = this.searchQuery.trim();
+
+                    if (!query) {
+                        this.searchResults = this.lessons.map(lesson => lesson._id);
+                        return;
+                    }
+
+                    fetch(`http://localhost:3000/lessons/search?q=${encodeURIComponent(query)}`)
+                        .then(response => response.json())
+                        .then(data => {
+                            this.searchResults = data.map(lesson => lesson._id);
+                        })
+                        .catch(error => console.error('Search failed:', error));
+                },
+
                 addToCart(id) {
                     const lesson = this.lessons.find(item => item._id === id);
 
