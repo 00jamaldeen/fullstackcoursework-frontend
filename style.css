@@ -103,6 +103,20 @@ button:disabled {
     margin-bottom: 10px;
 }
 
+.available {
+    color: green;
+}
+
+.low-spaces {
+    color: #e69500;
+    font-weight: bold;
+}
+
+.full {
+    color: red;
+    font-weight: bold;
+}
+
 .checkout-section {
     background: white;
     padding: 25px;

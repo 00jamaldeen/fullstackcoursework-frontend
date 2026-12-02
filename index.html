@@ -46,7 +46,12 @@
                 <h3>{{ lesson.topic }}</h3>
                 <p>Location: {{ lesson.location }}</p>
                 <p>Price: £{{ lesson.price }}</p>
-                <p>Spaces: {{ lesson.space }}</p>
+                <p :class="lesson.space === 0 ? 'full' : lesson.space <= 2 ? 'low-spaces' : 'available'">
+                    Spaces: {{ lesson.space }}
+                    <span v-if="lesson.space === 0"> - Fully booked</span>
+                    <span v-else-if="lesson.space <= 2"> - Almost full!</span>
+                    <span v-else> - Available</span>
+                </p>
 
                 <button @click="addToCart(lesson._id)" :disabled="lesson.space === 0">
                     Add to basket
