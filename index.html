@@ -11,41 +11,44 @@
 
 <body>
     <div id="mydiv">
+        <header class="page-header">
+            <h1>After School Activities</h1>
+            <p>Discover activities and classes for every interest.</p>
+        </header>
 
-        <input v-model="searchQuery" placeholder="Search lessons">
+        <div class="toolbar">
+            <input v-model="searchQuery" placeholder="Search activities...">
 
-        <select v-model="sortBy">
-            <option value="topic">Subject</option>
-            <option value="location">Location</option>
-            <option value="price">Price</option>
-            <option value="space">Spaces</option>
-        </select>
+            <select v-model="sortBy">
+                <option value="topic">Subject</option>
+                <option value="location">Location</option>
+                <option value="price">Price</option>
+                <option value="space">Spaces</option>
+            </select>
 
-        <select v-model="sortOrder">
-            <option value="asc">Ascending</option>
-            <option value="desc">Descending</option>
-        </select>
+            <select v-model="sortOrder">
+                <option value="asc">Ascending</option>
+                <option value="desc">Descending</option>
+            </select>
 
-        <button @click="showCheckout = true" :disabled="cart.length === 0">
-            CART ({{ cart.length }})
-        </button>
+            <button @click="showCheckout = true" :disabled="cart.length === 0">
+                CART ({{ cart.length }})
+            </button>
+        </div>
+
 
         <div v-if="!showCheckout" class="lesson-grid">
 
-            <div v-for="lesson in filteredLessons"
-                 :key="lesson._id"
-                 class="lesson-card">
+            <div v-for="lesson in filteredLessons" :key="lesson._id" class="lesson-card">
 
-                <img :src="'http://localhost:3000/images/' + lesson.image"
-                     :alt="lesson.topic " >
+                <img :src="'http://localhost:3000/images/' + lesson.image" :alt="lesson.topic ">
 
                 <h3>{{ lesson.topic }}</h3>
                 <p>Location: {{ lesson.location }}</p>
                 <p>Price: £{{ lesson.price }}</p>
                 <p>Spaces: {{ lesson.space }}</p>
 
-                <button @click="addToCart(lesson._id)"
-                        :disabled="lesson.space === 0">
+                <button @click="addToCart(lesson._id)" :disabled="lesson.space === 0">
                     Add to basket
                 </button>
 
@@ -79,18 +82,13 @@
 
                 <form @submit.prevent="submitOrder">
 
-                    <input v-model="order.name"
-                           type="text"
-                           placeholder="Your name">
+                    <input v-model="order.name" type="text" placeholder="Your name">
 
-                    <input v-model="order.phone"
-                           type="tel"
-                           placeholder="Phone number">
+                    <input v-model="order.phone" type="tel" placeholder="Phone number">
 
                     <p>Total: £{{ total }}</p>
 
-                    <button type="submit"
-                            :disabled="!isFormValid || cart.length === 0">
+                    <button type="submit" :disabled="!isFormValid || cart.length === 0">
                         Submit Order
                     </button>
 
@@ -175,7 +173,7 @@
 
                 isFormValid() {
                     return /^[A-Za-z ]+$/.test(this.order.name.trim()) &&
-                           /^\d+$/.test(this.order.phone.trim());
+                        /^\d+$/.test(this.order.phone.trim());
                 }
             },
 
@@ -217,4 +215,5 @@
         }).mount('#mydiv');
     </script>
 </body>
+
 </html>
