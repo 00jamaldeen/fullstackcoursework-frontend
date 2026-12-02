@@ -118,16 +118,7 @@
                     cart: [],
 
                     lessons: [
-                        { _id: '1', topic: 'Fashion 101', location: 'Anthony', price: 19, space: 5, image: 'fashion-101.jpg' },
-                        { _id: '2', topic: 'Creative Art Studio', location: 'Ikeja', price: 18, space: 5, image: 'creative-art-studio.jpg' },
-                        { _id: '3', topic: 'Business Studies', location: 'Ikoyi', price: 25, space: 5, image: 'business-studies.jpg' },
-                        { _id: '4', topic: 'Mathematics', location: 'Lekki', price: 20, space: 5, image: 'mathematics.jpg' },
-                        { _id: '5', topic: 'Science', location: 'Mende', price: 11, space: 5, image: 'science.jpg' },
-                        { _id: '6', topic: 'Music & Instrument Lessons', location: 'Yaba', price: 22, space: 5, image: 'music-lessons.jpg' },
-                        { _id: '7', topic: 'Coding & Robotics', location: 'Ikeja', price: 30, space: 5, image: 'coding-robotics.jpg' },
-                        { _id: '8', topic: 'Dance & Movement', location: 'Lekki', price: 17, space: 5, image: 'dance.jpg' },
-                        { _id: '9', topic: 'Drama & Theatre', location: 'Surulere', price: 16, space: 5, image: 'drama-theatre.jpg' },
-                        { _id: '10', topic: 'Junior Football Academy', location: 'Agege', price: 20, space: 5, image: 'football.jpg' }
+
                     ],
 
                     order: {
@@ -135,6 +126,15 @@
                         phone: ''
                     }
                 };
+            },
+
+            mounted() {
+                fetch('http://localhost:3000/lessons')
+                    .then(response => response.json())
+                    .then(data => {
+                        this.lessons = data;
+                    })
+                    .catch(error => console.error('Error loading lessons:', error));
             },
 
             computed: {
